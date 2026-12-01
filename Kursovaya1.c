@@ -1,4 +1,4 @@
-с#define _CRT_SECURE_NO_WARNINGS
+#define _CRT_SECURE_NO_WARNINGS
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
@@ -83,112 +83,112 @@ int main(void)
 
             switch (range_mode)
             {
-            case 1:
-                x_start = -5.0;
-                x_end = 5.0;
-                break;
-            case 2:
-                printf("Введите X_start и X_end: ");
-                if (scanf("%lf %lf", &x_start, &x_end) != 2 || x_start >= x_end)
-                {
-                    printf("Ошибка: X_start должно быть меньше X_end!\n");
-                    while (getchar() != '\n');
+                case 1:
+                    x_start = -5.0;
+                    x_end = 5.0;
+                    break;
+                case 2:
+                    printf("Введите X_start и X_end: ");
+                    if (scanf("%lf %lf", &x_start, &x_end) != 2 || x_start >= x_end)
+                    {
+                        printf("Ошибка: X_start должно быть меньше X_end!\n");
+                        while (getchar() != '\n');
+                        continue;
+                    }
+                    break;
+                default:
+                    printf("Ошибка выбора промежутка!\n");
                     continue;
-                }
-                break;
-            default:
-                printf("Ошибка выбора промежутка!\n");
-                continue;
             }
         }
 
         switch (menu)
         {
-        case 1:
-            printf("Введите X: ");
-            if (scanf("%lf", &x) != 1)
-            {
-                printf("Ошибка ввода числа!\n");
-                while (getchar() != '\n');
-                continue;
-            }
-
-            if (check_odz(f, x) == 0)
-            {
-                printf("| %8.3lf |    Ошибка ОДЗ |\n", x);
-            }
-            else
-            {
-                res = f(x);
-                printf("| %8.3lf | %11.4lf |\n", x, res);
-            }
-            break;
-
-        case 2:
-            printf("Введите шаг: ");
-            if (scanf("%lf", &step) != 1 || step <= 0.0)
-            {
-                printf("Ошибка: шаг должен быть больше 0!\n");
-                while (getchar() != '\n');
-                continue;
-            }
-            print_table(f, x_start, x_end, step);
-            break;
-
-        case 3:
-            plot_func(f, x_start, x_end);
-            break;
-
-        case 4:
-            printf("Введите шаг dx: ");
-            if (scanf("%lf", &step) != 1 || step <= 0.0)
-            {
-                printf("Ошибка: шаг должен быть больше 0!\n");
-                while (getchar() != '\n');
-                continue;
-            }
-
-            size = 0;
-            arr = tabl_func(f, x_start, x_end, step, &size);
-            if (arr == NULL || size == 0)
-            {
-                printf("Нет допустимых значений на данном интервале!\n");
-                if (arr != NULL)
+            case 1:
+                printf("Введите X: ");
+                if (scanf("%lf", &x) != 1)
                 {
-                    free(arr);
+                    printf("Ошибка ввода числа!\n");
+                    while (getchar() != '\n');
+                    continue;
                 }
-                continue;
-            }
 
-            printf("\nИсходный массив значений (%d элементов):\n", size);
-            for (i = 0; i < size; i++)
-            {
-                printf("%.4lf ", arr[i]);
-            }
-            printf("\n");
+                if (check_odz(f, x) == 0)
+                {
+                    printf("| %8.3lf |    Ошибка ОДЗ |\n", x);
+                }
+                else
+                {
+                    res = f(x);
+                    printf("| %8.3lf | %11.4lf |\n", x, res);
+                }
+                break;
 
-            printf("Выберите направление сортировки ('a' - по возрастанию, 'd' - по убыванию): ");
-            scanf(" %c", &sort_dir);
-            while (getchar() != '\n');
+            case 2:
+                printf("Введите шаг: ");
+                if (scanf("%lf", &step) != 1 || step <= 0.0)
+                {
+                    printf("Ошибка: шаг должен быть больше 0!\n");
+                    while (getchar() != '\n');
+                    continue;
+                }
+                print_table(f, x_start, x_end, step);
+                break;
 
-            if (sort_dir != 'a' && sort_dir != 'd')
-            {
-                printf("Ошибка: неверный параметр сортировки!\n");
+            case 3:
+                plot_func(f, x_start, x_end);
+                break;
+
+            case 4:
+                printf("Введите шаг dx: ");
+                if (scanf("%lf", &step) != 1 || step <= 0.0)
+                {
+                    printf("Ошибка: шаг должен быть больше 0!\n");
+                    while (getchar() != '\n');
+                    continue;
+                }
+
+                size = 0;
+                arr = tabl_func(f, x_start, x_end, step, &size);
+                if (arr == NULL || size == 0)
+                {
+                    printf("Нет допустимых значений на данном интервале!\n");
+                    if (arr != NULL)
+                    {
+                        free(arr);
+                    }
+                    continue;
+                }
+
+                printf("\nИсходный массив значений (%d элементов):\n", size);
+                for (i = 0; i < size; i++)
+                {
+                    printf("%.4lf ", arr[i]);
+                }
+                printf("\n");
+
+                printf("Выберите направление сортировки ('a' - по возрастанию, 'd' - по убыванию): ");
+                scanf(" %c", &sort_dir);
+                while (getchar() != '\n');
+
+                if (sort_dir != 'a' && sort_dir != 'd')
+                {
+                    printf("Ошибка: неверный параметр сортировки!\n");
+                    free(arr);
+                    continue;
+                }
+
+                arr = sort_func(arr, size, sort_dir);
+
+                printf("\nОтсортированный массив:\n");
+                for (i = 0; i < size; i++)
+                {
+                    printf("%.4lf ", arr[i]);
+                }
+                printf("\n");
+
                 free(arr);
-                continue;
-            }
-
-            arr = sort_func(arr, size, sort_dir);
-
-            printf("\nОтсортированный массив:\n");
-            for (i = 0; i < size; i++)
-            {
-                printf("%.4lf ", arr[i]);
-            }
-            printf("\n");
-
-            free(arr);
-            break;
+                break;
         }
     }
 
