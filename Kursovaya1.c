@@ -1,8 +1,11 @@
-#define _CRT_SECURE_NO_WARNINGS
+с#define _CRT_SECURE_NO_WARNINGS
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
 #include <locale.h>
+
+#define SCREENW 60
+#define SCREENH 20
 
 typedef double (*TFun)(double);
 
@@ -18,6 +21,7 @@ int main(void)
 {
     setlocale(LC_ALL, ".UTF-8");
 
+    TFun funcs[2] = { Y, V };
     int menu = -1;
     int choice, range_mode;
     double x, x_start, x_end, step, res;
@@ -58,25 +62,14 @@ int main(void)
         }
 
         printf("Выберите функцию (1 - Y(x), 2 - V(x)): ");
-        if (scanf("%d", &choice) != 1)
+        if (scanf("%d", &choice) != 1 || choice < 1 || choice > 2)
         {
-            printf("Ошибка ввода!\n");
+            printf("Ошибка: нужно выбрать 1 или 2!\n");
             while (getchar() != '\n');
             continue;
         }
 
-        switch (choice)
-        {
-        case 1:
-            f = Y;
-            break;
-        case 2:
-            f = V;
-            break;
-        default:
-            printf("Ошибка: нужно выбрать 1 или 2!\n");
-            continue;
-        }
+        f = funcs[choice - 1];
 
         if (menu >= 2 && menu <= 4)
         {
@@ -260,37 +253,32 @@ void print_table(TFun f, double x_start, double x_end, double step)
 
 void plot_func(TFun f, double x_start, double x_end)
 {
+    char screen[SCREENW][SCREENH];
+    double y[SCREENW];
+    int valid[SCREENW];
     double ymin = 0.0, ymax = 0.0;
     int has_val = 0;
-    int cols = 60, rows = 20;
-    double hx = (x_end - x_start) / (cols - 1);
-    double hy, x, val;
-    int i, r, c, row_zero, col_zero, ok, target_r;
+    double hx = (x_end - x_start) / (SCREENW - 1);
+    double hy, x;
+    int i, j, xz, yz;
 
-    for (i = 0; i < cols; i++)
+    for (i = 0; i < SCREENW; ++i)
     {
         x = x_start + i * hx;
-        if (check_odz(f, x) == 0)
+        valid[i] = check_odz(f, x);
+        if (valid[i] == 1)
         {
-            continue;
-        }
-
-        val = f(x);
-        if (has_val == 0)
-        {
-            ymin = val;
-            ymax = val;
-            has_val = 1;
-        }
-        else
-        {
-            if (val < ymin)
+            y[i] = f(x);
+            if (has_val == 0)
             {
-                ymin = val;
+                ymin = y[i];
+                ymax = y[i];
+                has_val = 1;
             }
-            if (val > ymax)
+            else
             {
-                ymax = val;
+                if (y[i] < ymin) ymin = y[i];
+                if (y[i] > ymax) ymax = y[i];
             }
         }
     }
@@ -306,47 +294,41 @@ void plot_func(TFun f, double x_start, double x_end)
         ymax = ymin + 1.0;
     }
 
-    hy = (ymax - ymin) / (rows - 1);
-    row_zero = (int)floor(ymax / hy + 0.5);
-    col_zero = (int)floor((0.0 - x_start) / hx + 0.5);
+    hy = (ymax - ymin) / (SCREENH - 1);
+    yz = (int)floor(ymax / hy + 0.5);
+    xz = (int)floor((0.0 - x_start) / hx + 0.5);
 
-    printf("\n");
-    for (r = 0; r < rows; r++)
+    for (j = 0; j < SCREENH; ++j)
     {
-        for (c = 0; c < cols; c++)
+        for (i = 0; i < SCREENW; ++i)
         {
-            x = x_start + c * hx;
-            ok = check_odz(f, x);
-            target_r = -1;
+            if (j == yz && i == xz) screen[i][j] = '+';
+            else if (j == yz) screen[i][j] = '-';
+            else if (i == xz) screen[i][j] = '|';
+            else screen[i][j] = ' ';
+        }
+    }
 
-            if (ok == 1)
+    for (i = 0; i < SCREENW; ++i)
+    {
+        if (valid[i] == 1)
+        {
+            j = (int)floor((ymax - y[i]) / hy + 0.5);
+            if (j >= 0 && j < SCREENH)
             {
-                val = f(x);
-                target_r = (int)floor((ymax - val) / hy + 0.5);
-            }
-
-            if (ok == 1 && target_r == r)
-            {
-                printf("*");
-            }
-            else if (r == row_zero && c == col_zero)
-            {
-                printf("+");
-            }
-            else if (r == row_zero)
-            {
-                printf("-");
-            }
-            else if (c == col_zero)
-            {
-                printf("|");
-            }
-            else
-            {
-                printf(" ");
+                screen[i][j] = '*';
             }
         }
-        printf("\n");
+    }
+
+    printf("\n");
+    for (j = 0; j < SCREENH; ++j)
+    {
+        for (i = 0; i < SCREENW; ++i)
+        {
+            putchar(screen[i][j]);
+        }
+        putchar('\n');
     }
     printf("\n");
 }
