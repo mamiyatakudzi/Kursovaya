@@ -9,6 +9,7 @@ typedef double (*TFun)(double);
 double Y(double x);
 double V(double x);
 int check_odz(TFun f, double x);
+void print_table(TFun f, double x_start, double x_end, double step);
 void plot_func(TFun f, double x_start, double x_end);
 double* tabl_func(TFun func, double xmin, double xmax, double dx, int* size);
 double* sort_func(double* x, int size, char c);
@@ -57,24 +58,60 @@ int main(void)
         }
 
         printf("Выберите функцию (1 - Y(x), 2 - V(x)): ");
-        if (scanf("%d", &choice) != 1 || (choice != 1 && choice != 2))
+        if (scanf("%d", &choice) != 1)
         {
-            printf("Ошибка: нужно выбрать 1 или 2!\n");
+            printf("Ошибка ввода!\n");
             while (getchar() != '\n');
             continue;
         }
 
-        if (choice == 1)
+        switch (choice)
         {
+        case 1:
             f = Y;
-        }
-        else
-        {
+            break;
+        case 2:
             f = V;
+            break;
+        default:
+            printf("Ошибка: нужно выбрать 1 или 2!\n");
+            continue;
         }
 
-        if (menu == 1)
+        if (menu >= 2 && menu <= 4)
         {
+            printf("Выберите промежуток (1 - стандартный [-5; 5], 2 - ввести вручную): ");
+            if (scanf("%d", &range_mode) != 1)
+            {
+                printf("Ошибка ввода!\n");
+                while (getchar() != '\n');
+                continue;
+            }
+
+            switch (range_mode)
+            {
+            case 1:
+                x_start = -5.0;
+                x_end = 5.0;
+                break;
+            case 2:
+                printf("Введите X_start и X_end: ");
+                if (scanf("%lf %lf", &x_start, &x_end) != 2 || x_start >= x_end)
+                {
+                    printf("Ошибка: X_start должно быть меньше X_end!\n");
+                    while (getchar() != '\n');
+                    continue;
+                }
+                break;
+            default:
+                printf("Ошибка выбора промежутка!\n");
+                continue;
+            }
+        }
+
+        switch (menu)
+        {
+        case 1:
             printf("Введите X: ");
             if (scanf("%lf", &x) != 1)
             {
@@ -92,115 +129,73 @@ int main(void)
                 res = f(x);
                 printf("| %8.3lf | %11.4lf |\n", x, res);
             }
-        }
-        else if (menu == 2 || menu == 3 || menu == 4)
-        {
-            printf("Выберите промежуток (1 - стандартный [-5; 5], 2 - ввести вручную): ");
-            if (scanf("%d", &range_mode) != 1 || (range_mode != 1 && range_mode != 2))
+            break;
+
+        case 2:
+            printf("Введите шаг: ");
+            if (scanf("%lf", &step) != 1 || step <= 0.0)
             {
-                printf("Ошибка выбора промежутка!\n");
+                printf("Ошибка: шаг должен быть больше 0!\n");
+                while (getchar() != '\n');
+                continue;
+            }
+            print_table(f, x_start, x_end, step);
+            break;
+
+        case 3:
+            plot_func(f, x_start, x_end);
+            break;
+
+        case 4:
+            printf("Введите шаг dx: ");
+            if (scanf("%lf", &step) != 1 || step <= 0.0)
+            {
+                printf("Ошибка: шаг должен быть больше 0!\n");
                 while (getchar() != '\n');
                 continue;
             }
 
-            if (range_mode == 1)
+            size = 0;
+            arr = tabl_func(f, x_start, x_end, step, &size);
+            if (arr == NULL || size == 0)
             {
-                x_start = -5.0;
-                x_end = 5.0;
-            }
-            else
-            {
-                printf("Введите X_start и X_end: ");
-                if (scanf("%lf %lf", &x_start, &x_end) != 2 || x_start >= x_end)
+                printf("Нет допустимых значений на данном интервале!\n");
+                if (arr != NULL)
                 {
-                    printf("Ошибка: X_start должно быть меньше X_end!\n");
-                    while (getchar() != '\n');
-                    continue;
-                }
-            }
-
-            if (menu == 2)
-            {
-                printf("Введите шаг: ");
-                if (scanf("%lf", &step) != 1 || step <= 0.0)
-                {
-                    printf("Ошибка: шаг должен быть больше 0!\n");
-                    while (getchar() != '\n');
-                    continue;
-                }
-
-                printf("\n-------------------------\n");
-                printf("|    X     |   Результат |\n");
-                printf("-------------------------\n");
-
-                for (x = x_start; x <= x_end + 1e-12; x += step)
-                {
-                    if (check_odz(f, x) == 0)
-                    {
-                        printf("| %8.3lf |    Ошибка ОДЗ |\n", x);
-                    }
-                    else
-                    {
-                        res = f(x);
-                        printf("| %8.3lf | %11.4lf |\n", x, res);
-                    }
-                }
-                printf("-------------------------\n\n");
-            }
-            else if (menu == 3)
-            {
-                plot_func(f, x_start, x_end);
-            }
-            else if (menu == 4)
-            {
-                printf("Введите шаг dx: ");
-                if (scanf("%lf", &step) != 1 || step <= 0.0)
-                {
-                    printf("Ошибка: шаг должен быть больше 0!\n");
-                    while (getchar() != '\n');
-                    continue;
-                }
-
-                size = 0;
-                arr = tabl_func(f, x_start, x_end, step, &size);
-                if (arr == NULL || size == 0)
-                {
-                    printf("Нет допустимых значений на данном интервале!\n");
-                    if (arr != NULL)
-                    {
-                        free(arr);
-                    }
-                    continue;
-                }
-
-                printf("\nИсходный массив значений (%d элементов):\n", size);
-                for (i = 0; i < size; i++)
-                {
-                    printf("%.4lf ", arr[i]);
-                }
-                printf("\n");
-
-                printf("Выберите направление сортировки ('a' - по возрастанию, 'd' - по убыванию): ");
-                scanf(" %c", &sort_dir);
-
-                if (sort_dir != 'a' && sort_dir != 'd')
-                {
-                    printf("Ошибка: неверный параметр сортировки!\n");
                     free(arr);
-                    continue;
                 }
-
-                arr = sort_func(arr, size, sort_dir);
-
-                printf("\nОтсортированный массив:\n");
-                for (i = 0; i < size; i++)
-                {
-                    printf("%.4lf ", arr[i]);
-                }
-                printf("\n");
-
-                free(arr);
+                continue;
             }
+
+            printf("\nИсходный массив значений (%d элементов):\n", size);
+            for (i = 0; i < size; i++)
+            {
+                printf("%.4lf ", arr[i]);
+            }
+            printf("\n");
+
+            printf("Выберите направление сортировки ('a' - по возрастанию, 'd' - по убыванию): ");
+            scanf(" %c", &sort_dir);
+            while (getchar() != '\n');
+
+            if (sort_dir != 'a' && sort_dir != 'd')
+            {
+                printf("Ошибка: неверный параметр сортировки!\n");
+                free(arr);
+                continue;
+            }
+
+            arr = sort_func(arr, size, sort_dir);
+
+            printf("\nОтсортированный массив:\n");
+            for (i = 0; i < size; i++)
+            {
+                printf("%.4lf ", arr[i]);
+            }
+            printf("\n");
+
+            free(arr);
+            break;
         }
     }
 
@@ -239,6 +234,28 @@ int check_odz(TFun f, double x)
         }
     }
     return 1;
+}
+
+void print_table(TFun f, double x_start, double x_end, double step)
+{
+    double x, res;
+    printf("\n-------------------------\n");
+    printf("|    X     |   Результат |\n");
+    printf("-------------------------\n");
+
+    for (x = x_start; x <= x_end + 1e-12; x += step)
+    {
+        if (check_odz(f, x) == 0)
+        {
+            printf("| %8.3lf |    Ошибка ОДЗ |\n", x);
+        }
+        else
+        {
+            res = f(x);
+            printf("| %8.3lf | %11.4lf |\n", x, res);
+        }
+    }
+    printf("-------------------------\n\n");
 }
 
 void plot_func(TFun f, double x_start, double x_end)
