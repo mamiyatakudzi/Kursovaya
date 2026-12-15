@@ -244,11 +244,11 @@ double Y(double x)
 
 double V(double x)
 {
-    if (x <= -4.0 + 0.00001)
+    if (x <= -4.0)
     {
         return (sin(3.0 * x) + x * x) / pow(1.0 + x * x, 1.0 / 3.0);
     }
-    else if (x <= 3.0 + 0.00001)
+    else if (x <= 3.0)
     {
         return sqrt(x * x + 4.0);
     }
@@ -262,7 +262,7 @@ int check_odz(TFun f, double x)
 {
     if (f == Y)
     {
-        if (fabs(x) < 0.00001 || fabs(cos(1.0 / x)) < 0.00001 || x > 700.0)
+        if (fabs(x) < 1e-12 || fabs(cos(1.0 / x)) < 1e-12 || x > 700.0)
         {
             return 0;
         }
@@ -284,36 +284,48 @@ void print_row(TFun f, double x)
 
 void print_table(TFun f, double x_start, double x_end, double step, int interval_type)
 {
-    double x, start, end;
-
-    if (interval_type == 1)
-    {
-        start = x_start;
-        end = x_end + 0.00001;
-    }
-    else if (interval_type == 2)
-    {
-        start = x_start + step;
-        end = x_end - 0.00001;
-    }
-    else if (interval_type == 3)
-    {
-        start = x_start;
-        end = x_end - 0.00001;
-    }
-    else
-    {
-        start = x_start + step;
-        end = x_end + 0.00001;
-    }
+    double x;
+    int i;
 
     printf("\n-------------------------\n");
     printf("|    X     |   Результат |\n");
     printf("-------------------------\n");
 
-    for (x = start; x <= end; x += step)
+    if (interval_type == 1)
     {
-        print_row(f, x);
+        for (i = 0; ; i++)
+        {
+            x = x_start + i * step;
+            if (x > x_end + 1e-12) break;
+            print_row(f, x);
+        }
+    }
+    else if (interval_type == 2)
+    {
+        for (i = 1; ; i++)
+        {
+            x = x_start + i * step;
+            if (x >= x_end - 1e-12) break;
+            print_row(f, x);
+        }
+    }
+    else if (interval_type == 3)
+    {
+        for (i = 0; ; i++)
+        {
+            x = x_start + i * step;
+            if (x >= x_end - 1e-12) break;
+            print_row(f, x);
+        }
+    }
+    else
+    {
+        for (i = 1; ; i++)
+        {
+            x = x_start + i * step;
+            if (x > x_end + 1e-12) break;
+            print_row(f, x);
+        }
     }
 
     printf("-------------------------\n");
@@ -328,7 +340,6 @@ void plot_func(TFun f, double x_start, double x_end)
     double hx = (x_end - x_start) / (SCREENW - 1);
     double hy, x;
     int i, j, xz, yz, has_val = 0;
-
     for (i = 0; i < SCREENW; ++i)
     {
         x = x_start + i * hx;
@@ -351,7 +362,7 @@ void plot_func(TFun f, double x_start, double x_end)
         printf("Нет допустимых точек для графика!\n");
         return;
     }
-    if (fabs(ymax - ymin) < 0.00001)
+    if (fabs(ymax - ymin) < 1e-12)
     {
         ymax = ymin + 1.0;
     }
